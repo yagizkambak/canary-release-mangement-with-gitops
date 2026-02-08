@@ -1,0 +1,38 @@
+replicaCount: 3
+
+image:
+  repository: registry.gitlab.com/**/nextjs-frontend
+  tag: "v1.0.0"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 3000
+
+ingress:
+  enabled: true
+  className: "nginx"
+  hosts:
+    - host: frontend.localhost
+      paths:
+        - path: /
+          pathType: Prefix
+
+env:
+  - name: NEXT_PUBLIC_APP_VERSION
+    value: "v1.0.0"
+  - name: BACKEND_SERVICE_1_URL
+    value: "http://dotnet-service-1.backend.svc.cluster.local:80"
+  - name: BACKEND_SERVICE_2_URL
+    value: "http://dotnet-service-2.backend.svc.cluster.local:80"
+
+rollout:
+  enabled: true
+  strategy:
+    canary:
+      steps:
+        - setWeight: 20
+        - pause: { duration: 30s }
+        - setWeight: 50
+        - pause: { duration: 30s }
+        - setWeight: 100

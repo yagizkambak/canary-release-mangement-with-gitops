@@ -1,0 +1,19 @@
+replicaCount: 2
+
+image:
+  repository: registry.gitlab.com/**/dotnet-service-1
+  tag: "v1.0.0"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+rollout:
+  enabled: true
+  strategy:
+    canary:
+      steps:
+        - setWeight: 50
+        - pause: { duration: 1m }
+        - setWeight: 100

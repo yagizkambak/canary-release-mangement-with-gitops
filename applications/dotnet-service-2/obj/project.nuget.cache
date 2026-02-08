@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "Atmw2RMY97A=",
+  "success": true,
+  "projectFilePath": "\\\\wsl.localhost\\Debian\\home\\yagiz\\gitlab\\repositories\\canary-release-medium\\applications\\dotnet-service-2\\dotnet-service-2.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\asus\\.nuget\\packages\\microsoft.aspnetcore.openapi\\9.0.12\\microsoft.aspnetcore.openapi.9.0.12.nupkg.sha512",
+    "C:\\Users\\asus\\.nuget\\packages\\microsoft.openapi\\1.6.17\\microsoft.openapi.1.6.17.nupkg.sha512"
+  ],
+  "logs": []
+}

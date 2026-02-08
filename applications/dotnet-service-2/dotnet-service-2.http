@@ -1,0 +1,6 @@
+@dotnet_service_2_HostAddress = http://localhost:5299
+
+GET {{dotnet_service_2_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

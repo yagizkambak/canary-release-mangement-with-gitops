@@ -1,0 +1,51 @@
+apiVersion: {{ if .Values.rollout.enabled }}argoproj.io/v1alpha1{{ else }}apps/v1{{ end }}
+kind: {{ if .Values.rollout.enabled }}Rollout{{ else }}Deployment{{ end }}
+metadata:
+  name: {{ include "shared-app.fullname" . }}
+  labels:
+    {{- include "shared-app.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.rollout.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "shared-app.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "shared-app.selectorLabels" . | nindent 8 }}
+        {{- if .Values.rollout.enabled }}
+        # Argo Rollouts needs a way to track the pod version
+        rollout-version: {{ .Values.image.tag | quote }}
+        {{- end }}
+    spec:
+      {{- if or (and .Values.registryCredentials .Values.registryCredentials.enabled) .Values.image.pullSecrets }}
+      imagePullSecrets:
+        {{- if and .Values.registryCredentials .Values.registryCredentials.enabled }}
+        - name: {{ .Values.registryCredentials.existingSecret | default (printf "%s-registry-secret" (include "shared-app.fullname" .)) }}
+        {{- end }}
+        {{- with .Values.image.pullSecrets }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+              protocol: TCP
+          {{- with .Values.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+  {{- if .Values.rollout.enabled }}
+  strategy:
+    {{- toYaml .Values.rollout.strategy | nindent 4 }}
+  {{- end }}
